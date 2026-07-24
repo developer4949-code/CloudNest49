@@ -74,7 +74,7 @@ public class DocumentController {
     @GetMapping("/{id}/preview")
     public ResponseEntity<String> getPreviewUrl(@PathVariable UUID id, Authentication authentication) {
         String email = authentication.getName();
-        return ResponseEntity.ok(documentService.getDownloadUrl(id, email)); // Same presigned URL logic
+        return ResponseEntity.ok(documentService.getPreviewUrl(id, email));
     }
 
     @PostMapping("/grant-access")

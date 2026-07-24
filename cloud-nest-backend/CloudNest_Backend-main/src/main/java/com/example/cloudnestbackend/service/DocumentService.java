@@ -333,6 +333,23 @@ public class DocumentService {
         return s3Service.generatePresignedDownloadUrl(doc.getS3Key());
     }
 
+    public String getPreviewUrl(UUID documentId, String email) {
+        Document doc = documentRepository.findById(documentId)
+                .orElseThrow(() -> new RuntimeException("Document not found"));
+
+        // Check if owner or has access
+        boolean isOwner = doc.getOwnerEmail().equals(email);
+        boolean hasAccess = accessRepository.findByDocumentId(documentId).stream()
+                .anyMatch(a -> a.getUserEmail().equals(email) && !a.isRevoked()
+                        && a.getExpiresAt().isAfter(Instant.now()));
+
+        if (!isOwner && !hasAccess) {
+            throw new RuntimeException("Not authorized to access this document");
+        }
+
+        return s3Service.generatePresignedPreviewUrl(doc.getS3Key());
+    }
+
     public List<DocumentVersionResponse> getFileVersions(UUID documentId, String email) {
         Document doc = documentRepository.findById(documentId)
                 .orElseThrow(() -> new RuntimeException("Document not found"));

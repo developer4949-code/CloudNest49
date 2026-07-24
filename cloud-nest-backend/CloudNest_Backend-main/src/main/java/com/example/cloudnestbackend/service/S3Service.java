@@ -80,6 +80,23 @@ public class S3Service {
         return s3Presigner.presignGetObject(presignRequest).url().toString();
     }
 
+    public String generatePresignedPreviewUrl(String s3Key) {
+        software.amazon.awssdk.services.s3.model.GetObjectRequest getObjectRequest = software.amazon.awssdk.services.s3.model.GetObjectRequest
+                .builder()
+                .bucket(bucketName)
+                .key(s3Key)
+                .responseContentDisposition("inline")
+                .build();
+
+        software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest presignRequest = software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest
+                .builder()
+                .signatureDuration(Duration.ofMinutes(15))
+                .getObjectRequest(getObjectRequest)
+                .build();
+
+        return s3Presigner.presignGetObject(presignRequest).url().toString();
+    }
+
     public String generateUniqueS3Key(String originalFilename) {
         return UUID.randomUUID() + "-" + originalFilename;
     }
