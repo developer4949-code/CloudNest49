@@ -16,5 +16,10 @@ public interface DocumentAccessRepository extends JpaRepository<DocumentAccess, 
 
     Optional<DocumentAccess> findByDocumentIdAndUserEmail(UUID documentId, String userEmail);
 
+    List<DocumentAccess> findByDocumentId(UUID documentId);
+
+    @org.springframework.data.jpa.repository.Query("SELECT da FROM DocumentAccess da JOIN da.document d WHERE d.ownerEmail = :ownerEmail AND da.revoked = false")
+    List<DocumentAccess> findByDocumentOwnerEmail(String ownerEmail);
+
     void deleteByDocumentId(UUID documentId);
 }

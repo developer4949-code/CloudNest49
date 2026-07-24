@@ -31,13 +31,17 @@ public class DocumentVersion {
     @Column(name = "s3_key", nullable = false)
     private String s3Key;
 
+    @Column(nullable = false)
+    private long size = 0;
+
     @Column(name = "uploaded_at")
     private Instant uploadedAt = Instant.now();
 
-    public DocumentVersion(Document document, int versionNumber, String s3Key) {
+    public DocumentVersion(Document document, int versionNumber, String s3Key, long size) {
         this.document = document;
         this.versionNumber = versionNumber;
         this.s3Key = s3Key;
+        this.size = size;
         this.uploadedAt = Instant.now();
     }
 }

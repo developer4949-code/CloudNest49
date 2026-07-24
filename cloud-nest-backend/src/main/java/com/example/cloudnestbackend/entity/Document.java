@@ -34,6 +34,9 @@ public class Document {
     @Column(name = "current_version", nullable = false)
     private int currentVersion = 1;
 
+    @Column(nullable = false)
+    private long size = 0;
+
     @Column(name = "created_at")
     private Instant createdAt = Instant.now();
 

@@ -14,10 +14,11 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
 
     public AuthService(UserRepository userRepository,
-                       PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
     }
+
     public User authenticate(String email, String rawPassword) {
 
         User user = userRepository.findByEmail(email)
@@ -29,6 +30,7 @@ public class AuthService {
 
         return user;
     }
+
     public void signup(SignupRequest request) {
 
         if (userRepository.existsByEmail(request.getEmail())) {
@@ -36,10 +38,16 @@ public class AuthService {
         }
 
         User user = new User();
+        user.setFullName(request.getFullName());
         user.setEmail(request.getEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setRole(Role.USER);
 
         userRepository.save(user);
+    }
+
+    public User getUserByEmail(String email) {
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
     }
 }
