@@ -1,295 +1,208 @@
-# CloudNest ☁️  
-### Modern Personal Cloud Storage Platform  
+# CloudNest ☁️
 
-CloudNest is a powerful, secure, and scalable personal cloud storage platform designed to help users store, manage, and collaborate on digital assets seamlessly. Built with a production-grade architecture and deployed using modern cloud infrastructure, CloudNest delivers a smooth, secure, and enterprise-ready experience.
+**A personal cloud storage and secure file-sharing platform** built with React, Java 17, Spring Boot, PostgreSQL, Flyway, JWT authentication, and Amazon S3.
 
----
+[![Live application](https://img.shields.io/badge/Live-CloudNest-2563eb)](https://cloud-nest-frontend.vercel.app/)
+[![Java](https://img.shields.io/badge/Java-17-orange)](https://www.oracle.com/java/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.5-6DB33F)](https://spring.io/projects/spring-boot)
+[![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-4169E1)](https://www.postgresql.org/)
 
-## 🌐 Live Deployment
+## Live application
 
-🚀 **Live Application:**  
-👉 https://cloud-nest-frontend.vercel.app/
+- **Frontend:** https://cloud-nest-frontend.vercel.app/
+- **Repository:** https://github.com/developer4949-code/CloudNest49
 
-## 📸 Product Preview
+![CloudNest application preview](./cloudnest-full-preview.png)
 
-![CloudNest Application Preview](./cloudnest-full-preview.png)
+## Overview
 
+CloudNest lets users upload, organize, version, download, and securely share files. The backend exposes REST APIs, authenticates requests with JWTs, enforces document ownership and reviewer permissions, stores file metadata in PostgreSQL, and stores file objects in Amazon S3.
 
-# 🏗️ System Architecture
+## Key features
 
-## 🔷 High-Level Architecture
+- **Authentication:** signup/login flow, BCrypt password hashing, stateless JWT authentication.
+- **File management:** authenticated uploads and downloads, metadata persistence, and version history.
+- **Sharing and authorization:** owner-controlled access grants, reviewer access, revocation, and expiry checks.
+- **Storage:** PostgreSQL metadata with S3 object storage and pre-signed download/preview URLs.
+- **Database migrations:** versioned schema migrations managed by Flyway.
+- **Dashboard APIs:** owned/shared document views, storage summary, and sharing activity.
 
-```mermaid
-graph TD
-    User[User Browser] -->|HTTPS Request| Frontend[React Frontend - Vercel]
-    Frontend -->|REST API Calls| Backend[Spring Boot Backend]
-    Backend -->|JPA/Hibernate| Database[(PostgreSQL)]
-    Backend -->|File Upload/Download| S3[(AWS S3 Bucket)]
-    Backend -->|Auth| Security[Spring Security + JWT]
-```
+## Architecture
 
----
-
-## 🔷 Backend Layered Architecture (Clean Architecture)
-
-```mermaid
-graph TD
-    Client[Client / Browser] --> Controller[Controllers]
-    Controller --> Service[Service Layer]
-    Service --> Repository[Repository Layer]
-    Repository --> Database[(PostgreSQL)]
-    Service --> Storage[AWS S3]
-    Controller --> Security[JWT Filter / RBAC]
-```
-
----
-
-## 🔷 File Upload Flow
+### High-level architecture
 
 ```mermaid
-sequenceDiagram
-    participant U as User
-    participant F as Frontend (React)
-    participant B as Backend (Spring Boot)
-    participant S as AWS S3
-    participant DB as PostgreSQL
-
-    U->>F: Upload File
-    F->>B: POST /upload (JWT)
-    B->>S: Store File
-    S-->>B: File URL
-    B->>DB: Save metadata (version, owner, timestamp)
-    B-->>F: Success Response
+flowchart TD
+    U[User / Browser] --> FE[React + Vite Frontend]
+    FE -->|HTTPS / REST| API[Spring Boot REST API]
+    API --> SEC[Spring Security + JWT]
+    API --> DB[(PostgreSQL)]
+    API --> S3[(Amazon S3)]
+    API --> MIG[Flyway Migrations]
+    MIG --> DB
 ```
 
----
-
-## 🔷 Secure File Sharing Flow
+### Backend request flow
 
 ```mermaid
-sequenceDiagram
-    participant Owner
-    participant Backend
-    participant DB
-    participant Recipient
-
-    Owner->>Backend: Share File (User ID + Permission)
-    Backend->>DB: Store Share Entry
-    Recipient->>Backend: Request Shared File
-    Backend->>DB: Validate Access
-    Backend-->>Recipient: Provide Access (if authorized)
+flowchart LR
+    C[Controller] --> S[Service Layer]
+    S --> R[Spring Data JPA Repository]
+    R --> DB[(PostgreSQL)]
+    S --> OBJ[ S3 Service ]
+    OBJ --> S3[(Amazon S3)]
 ```
 
----
+The backend follows a layered structure: controllers handle HTTP requests, services implement business rules, repositories access relational data, and the S3 service encapsulates object-storage operations.
 
-# 🚀 Core Features
+## Technology stack
 
-## 📁 File Management
-- Upload & download files securely
-- File versioning with history tracking
-- Soft deletion & metadata management
-- Cloud-backed storage using AWS S3
+| Area | Technologies |
+|---|---|
+| Backend | Java 17, Spring Boot 3.3.5 |
+| API | Spring Web, REST, multipart file upload |
+| Security | Spring Security, JWT, BCrypt |
+| Persistence | Spring Data JPA, Hibernate, PostgreSQL |
+| Schema management | Flyway |
+| Object storage | AWS SDK for Java 2.x, Amazon S3 |
+| Frontend | React, Vite, React Router, Axios |
+| Testing | JUnit 5, Mockito, Spring Boot Test |
+| Build | Maven, npm |
 
-## 👥 Collaboration & Sharing
-- Secure file sharing between users
-- Permission-based access control
-- Real-time notifications for shared activities
-
-## 🔐 Security
-- JWT-based authentication
-- Role-Based Access Control (RBAC)
-- Password encryption
-- Protected API endpoints
-- Secure S3 bucket integration
-
-## 📊 Dashboard
-- Clean, intuitive UI
-- File activity tracking
-- Shared file overview
-- Version control history
-
----
-
-# 🛠️ Tech Stack
-
-## 🔷 Frontend
-- **Framework:** React (Vite)
-- **Routing:** React Router
-- **HTTP Client:** Axios
-- **Icons:** Lucide React
-- **Deployment:** Vercel
-
-## 🔷 Backend
-- **Framework:** Spring Boot 3.3.5
-- **Language:** Java 17
-- **Security:** Spring Security + JWT
-- **Database:** PostgreSQL
-- **Migration Tool:** Flyway
-- **File Storage:** AWS S3
-- **Build Tool:** Maven
-
----
-
-# 📂 Project Structure
+## Repository structure
 
 ```text
-CloudNest/
-├── CloudNest-frontend/        # React frontend application
-│   ├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-│
-└── cloud-nest-backend/        # Spring Boot backend application
-    ├── controller/
-    ├── service/
-    ├── repository/
-    ├── security/
-    ├── config/
-    └── resources/
+CloudNest49/
+├── cloud-nest-backend/
+│   └── CloudNest_Backend-main/
+│       ├── src/main/java/com/example/cloudnestbackend/
+│       │   ├── config/
+│       │   ├── controller/
+│       │   ├── dto/
+│       │   ├── entity/
+│       │   ├── exception/
+│       │   ├── repository/
+│       │   ├── security/
+│       │   ├── service/
+│       │   └── util/
+│       ├── src/main/resources/
+│       │   ├── application.properties
+│       │   └── db/migration/
+│       ├── src/test/java/com/example/cloudnestbackend/
+│       └── pom.xml
+└── CloudNest-frontend/
+    └── CloudNest-frontend-main/
 ```
 
----
+## Getting started
 
-# ⚙️ Getting Started
+### Prerequisites
 
-## ✅ Prerequisites
+- JDK 17 or later
+- Maven (or use the included Maven wrapper)
+- Node.js and npm for the frontend
+- PostgreSQL database
+- AWS S3 bucket and AWS credentials/role with the required bucket permissions
 
-- JDK 17+
-- Node.js v18+
-- PostgreSQL
-- AWS Account (S3 bucket configured)
-
----
-
-## 🔹 Installation
-
-### 1️⃣ Clone Repository
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/your-username/CloudNest.git
-cd CloudNest
+git clone https://github.com/developer4949-code/CloudNest49.git
+cd CloudNest49
 ```
 
----
+### 2. Configure the backend
 
-### 2️⃣ Backend Setup
+Open a terminal in the backend project:
 
 ```bash
-cd cloud-nest-backend
+cd cloud-nest-backend/CloudNest_Backend-main
 ```
 
-Configure:
+Set the environment variables expected by `src/main/resources/application.properties`:
 
-```properties
-spring.datasource.url=jdbc:postgresql://localhost:5432/cloudnest
-spring.datasource.username=your_username
-spring.datasource.password=your_password
+| Variable | Purpose |
+|---|---|
+| `JWT_SECRET` | Secret used to sign JWTs |
+| `SPRING_DATASOURCE_URL` | PostgreSQL JDBC URL, e.g. `jdbc:postgresql://localhost:5432/cloudnest` |
+| `SPRING_DATASOURCE_USERNAME` | PostgreSQL username |
+| `SPRING_DATASOURCE_PASSWORD` | PostgreSQL password |
+| `AWS_ACCESS_KEY` | AWS access key, when using static credentials |
+| `AWS_SECRET_KEY` | AWS secret key, when using static credentials |
+| `AWS_REGION` | AWS region for the S3 bucket |
+| `AWS_S3_BUCKET` | S3 bucket name |
 
-aws.accessKey=YOUR_KEY
-aws.secretKey=YOUR_SECRET
-aws.bucketName=YOUR_BUCKET
-```
+For local development, configure these variables in your IDE or shell. Do not commit real credentials or secrets. In an AWS deployment, prefer an IAM role and the AWS SDK's default credential provider chain over long-lived access keys; align the application configuration with that approach before removing the static credential variables.
 
-Run:
+Run the backend:
 
 ```bash
 ./mvnw spring-boot:run
 ```
 
----
+The API runs on port `8080` by default (or the value of `PORT`).
 
-### 3️⃣ Frontend Setup
+### 3. Run the frontend
+
+From the repository root, open another terminal:
 
 ```bash
-cd CloudNest-frontend
+cd CloudNest-frontend/CloudNest-frontend-main
 npm install
 npm run dev
 ```
 
----
+Configure the frontend API base URL for your local backend using the frontend's existing environment/configuration setup.
 
-# 🔐 Security Implementation
+## Testing
 
-CloudNest follows production-grade security standards:
+The backend tests use **JUnit 5 and Mockito**. Service tests mock repository and S3 dependencies, so the unit-test suite does not need a live PostgreSQL database or AWS account.
 
-- Stateless JWT authentication
-- Token-based session management
-- BCrypt password hashing
-- Endpoint-level authorization
-- Secure AWS IAM configuration
-- Database migration version control via Flyway
+Run the tests from `cloud-nest-backend/CloudNest_Backend-main`:
 
----
-
-# 🧪 Testing Strategy
-
-- Unit testing for service layer
-- Integration testing for controllers
-- Manual API testing via Postman
-- End-to-end validation through frontend
-
----
-
-# 📈 Scalability & Design Principles
-
-- Layered architecture (Controller → Service → Repository)
-- Separation of concerns
-- Cloud-native file storage
-- Horizontal scalability ready
-- Clean code & modular design
-- Database migration tracking
-
----
-
-# 🌍 Deployment Architecture
-
-```mermaid
-graph LR
-    User --> Vercel[Frontend - Vercel]
-    Vercel --> Backend[Spring Boot API]
-    Backend --> Postgres[(PostgreSQL DB)]
-    Backend --> S3[(AWS S3)]
+```bash
+./mvnw test
 ```
 
+The suite covers:
+
+| Test class | Behaviour covered |
+|---|---|
+| `DocumentServiceTest` | Successful upload, missing owner, initial version metadata, version upload, owner-only version updates, access grants, owner-only sharing, owner/reviewer download authorization, unauthorized download denial, and owner-only revocation |
+| `AuthServiceTest` | Password encoding during signup, duplicate-email rejection, successful authentication, and invalid-password rejection |
+| `CloudNestBackendApplicationTests` | Health controller response |
+
+These are unit tests with mocked collaborators; they do not replace integration tests against PostgreSQL, security-filter tests, or tests against a real/test S3-compatible service.
+
+## API areas
+
+The backend exposes API groups for:
+
+- Authentication: `/api/auth`
+- Health: `/api/health`
+- Documents: `/api/documents`
+- Secure review: `/review/**`
+
+See the controller classes under `cloud-nest-backend/CloudNest_Backend-main/src/main/java/com/example/cloudnestbackend/controller` for the implemented routes and request parameters.
+
+## Engineering practices demonstrated
+
+- Object-oriented Java and layered Spring Boot application design
+- REST API development and request handling
+- Authentication, authorization, and ownership validation
+- Relational persistence with PostgreSQL and Spring Data JPA
+- Database schema versioning with Flyway
+- Cloud object storage integration with Amazon S3
+- Unit testing with JUnit 5, Mockito, and isolated test doubles
+
+## Future improvements
+
+- Add PostgreSQL integration tests using Testcontainers.
+- Add controller tests for authentication and authorization responses.
+- Add contract/API documentation and automated API examples.
+- Move all production AWS access to IAM roles and least-privilege policies.
+- Add CI to run the Maven test suite on every pull request.
+
 ---
 
-# 💡 Future Enhancements
-
-- Presigned S3 URLs for direct uploads
-- Activity logs dashboard
-- Two-factor authentication
-- WebSocket-based real-time collaboration
-- Mobile app integration
-
----
-
-# 🤝 Contributing
-
-We welcome contributions to improve CloudNest.
-
-1. Fork the repository
-2. Create a feature branch
-3. Commit changes
-4. Open a Pull Request
-
----
-
-# 📄 License
-
-Licensed under the MIT License.
-
---- 
-
-# ⭐ Why CloudNest Stands Out
-
-✔ Production-ready backend  
-✔ Secure cloud storage integration  
-✔ Clean architecture  
-✔ Scalable system design  
-✔ Modern React frontend  
-✔ Real-world deployment  
-
----
-
-> Built with passion for scalable cloud-native systems ☁️🚀
+**CloudNest** — secure file management with a Java/Spring Boot backend and cloud object storage.
